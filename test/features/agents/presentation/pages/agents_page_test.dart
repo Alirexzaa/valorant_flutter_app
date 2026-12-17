@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -64,7 +64,17 @@ void main() {
       tester,
     ) async {
       const tAgents = [
-        Agent(id: '1', name: 'Jett', role: 'Duelist', imageUrl: 'url1'),
+        Agent(
+          id: '1',
+          name: 'Jett',
+          role: 'Duelist',
+          imageUrl: 'url1',
+          description: '',
+          fullPortrait: '',
+          backgroundImage: '',
+          backgroundColors: [],
+          abilities: [],
+        ),
       ];
 
       when(() => mockAgentsBloc.state)

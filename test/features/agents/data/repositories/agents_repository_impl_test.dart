@@ -18,8 +18,28 @@ void main() {
   late AgentsRepositoryImpl repository;
 
   const tAgents = [
-    AgentModel(id: '1', name: 'Jett', role: 'Duelist', imageUrl: 'url1'),
-    AgentModel(id: '2', name: 'Omen', role: 'Controller', imageUrl: 'url2'),
+    AgentModel(
+      id: '1',
+      name: 'Jett',
+      role: 'Duelist',
+      imageUrl: 'url1',
+      description: '',
+      fullPortrait: '',
+      backgroundImage: '',
+      backgroundColors: [],
+      abilities: [],
+    ),
+    AgentModel(
+      id: '2',
+      name: 'Omen',
+      role: 'Controller',
+      imageUrl: 'url2',
+      description: '',
+      fullPortrait: '',
+      backgroundImage: '',
+      backgroundColors: [],
+      abilities: [],
+    ),
   ];
 
   setUp(() {

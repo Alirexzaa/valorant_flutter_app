@@ -24,7 +24,7 @@ class MapModel extends ValorantMap {
       splashUrl: json['splash'] ?? '',
       tacticalMapUrl: json['displayIcon'] ?? '',
       // ✅ گرفتن مختصات از API
-      coordinates: json['coordinates'] ?? 'نامشخص',
+      coordinates: json['coordinates'] ?? 'unknow',
       callouts: calloutsList,
     );
   }

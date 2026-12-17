@@ -17,8 +17,24 @@ void main() {
   late MapsBloc bloc;
 
   const tMaps = [
-    ValorantMap(id: '1', name: 'Gauntlet', imageUrl: 'url1'),
-    ValorantMap(id: '2', name: 'Ascent', imageUrl: 'url2'),
+    ValorantMap(
+      id: '1',
+      name: 'Gauntlet',
+      imageUrl: 'url1',
+      splashUrl: '',
+      tacticalMapUrl: '',
+      coordinates: '',
+      callouts: [],
+    ),
+    ValorantMap(
+      id: '2',
+      name: 'Ascent',
+      imageUrl: 'url2',
+      splashUrl: '',
+      tacticalMapUrl: '',
+      coordinates: '',
+      callouts: [],
+    ),
   ];
 
   setUp(() {

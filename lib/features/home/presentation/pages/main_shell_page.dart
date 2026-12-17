@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:new_block/l10n/app_localizations.dart'; // ✅ ایمپورت برای ترجمه
 
@@ -14,7 +14,7 @@ class MainShellPage extends StatelessWidget {
     // final t = AppLocalizations.of(context)!;
 
     // ✅ این رو بنویس:
-    final t = AppLocalizations.of(context) ?? AppLocalizations.of(context)!;
+    final t = AppLocalizations.of(context)!;
     // (یا حتی بهتر: اگر null بود، یه زبان پیش‌فرض مثل انگلیسی رو لود کن)
 
     return Scaffold(

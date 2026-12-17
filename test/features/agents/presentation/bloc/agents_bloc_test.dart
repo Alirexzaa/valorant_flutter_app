@@ -25,8 +25,28 @@ void main() {
   late AgentsBloc bloc;
 
   const tAgents = [
-    Agent(id: '1', name: 'Jett', role: 'Duelist', imageUrl: 'url1'),
-    Agent(id: '2', name: 'Omen', role: 'Controller', imageUrl: 'url2'),
+    Agent(
+      id: '1',
+      name: 'Jett',
+      role: 'Duelist',
+      imageUrl: 'url1',
+      description: '',
+      fullPortrait: '',
+      backgroundImage: '',
+      backgroundColors: [],
+      abilities: [],
+    ),
+    Agent(
+      id: '2',
+      name: 'Omen',
+      role: 'Controller',
+      imageUrl: 'url2',
+      description: '',
+      fullPortrait: '',
+      backgroundImage: '',
+      backgroundColors: [],
+      abilities: [],
+    ),
   ];
 
   setUp(() {
