@@ -3,8 +3,8 @@ import 'package:new_block/features/auth/domain/usecases/sign_in_usecase.dart';
 import 'package:new_block/features/auth/domain/usecases/sign_up_usecase.dart';
 import 'package:new_block/features/auth/domain/usecases/sign_out_usecase.dart';
 
-import 'auth_event.dart';
-import 'auth_state.dart';
+import 'package:new_block/features/auth/presentation/bloc/auth_event.dart';
+import 'package:new_block/features/auth/presentation/bloc/auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final SignInUseCase signInUseCase;

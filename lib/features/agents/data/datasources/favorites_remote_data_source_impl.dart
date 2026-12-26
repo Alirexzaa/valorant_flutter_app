@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-import 'favorites_remote_data_source.dart';
+import 'package:new_block/features/agents/data/datasources/favorites_remote_data_source.dart';
 
 class FavoritesRemoteDataSourceImpl implements FavoritesRemoteDataSource {
   final FirebaseFirestore firestore;

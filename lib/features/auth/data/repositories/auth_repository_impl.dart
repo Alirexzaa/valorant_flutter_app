@@ -4,7 +4,7 @@ import 'package:new_block/core/errors/failures.dart';
 import 'package:new_block/features/auth/domain/entities/app_user.dart';
 import 'package:new_block/features/auth/domain/repositories/auth_repository.dart';
 
-import '../datasources/auth_remote_data_source.dart';
+import 'package:new_block/features/auth/data/datasources/auth_remote_data_source.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource remoteDataSource;

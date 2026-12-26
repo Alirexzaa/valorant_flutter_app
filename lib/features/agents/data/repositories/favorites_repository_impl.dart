@@ -2,7 +2,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:new_block/core/errors/failures.dart';
 import 'package:new_block/features/agents/domain/repositories/favorites_repository.dart';
 
-import '../datasources/favorites_remote_data_source.dart';
+import 'package:new_block/features/agents/data/datasources/favorites_remote_data_source.dart';
 
 class FavoritesRepositoryImpl implements FavoritesRepository {
   final FavoritesRemoteDataSource remoteDataSource;
