@@ -43,8 +43,9 @@ class WeaponsBloc extends Bloc<WeaponsEvent, WeaponsState> {
           final newFavorites = List<String>.from(currentState.favoriteIds);
 
           if (event.isFavorite) {
-            if (!newFavorites.contains(event.weaponId))
+            if (!newFavorites.contains(event.weaponId)) {
               newFavorites.add(event.weaponId);
+            }
           } else {
             newFavorites.remove(event.weaponId);
           }
