@@ -138,7 +138,7 @@ Future<void> init() async {
     ),
   );
   sl.registerLazySingleton<MapsRemoteDataSource>(
-    () => MapsRemoteDataSourceImpl(dioClient: sl()),
+    () => MapsRemoteDataSourceImpl(dioClient: sl(), languageCubit: sl()),
   );
   sl.registerLazySingleton<MapsLocalDataSource>(
     () => MapsLocalDataSourceImpl(sharedPreferences: sl()),

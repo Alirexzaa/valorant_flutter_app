@@ -23,9 +23,22 @@ class MapModel extends ValorantMap {
       imageUrl: json['listViewIcon'] ?? '',
       splashUrl: json['splash'] ?? '',
       tacticalMapUrl: json['displayIcon'] ?? '',
-      // ✅ گرفتن مختصات از API
-      coordinates: json['coordinates'] ?? 'unknow',
+      coordinates: json['coordinates'] ?? 'unknown',
       callouts: calloutsList,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'uuid': id,
+      'displayName': name,
+      'listViewIcon': imageUrl,
+      'splash': splashUrl,
+      'displayIcon': tacticalMapUrl,
+      'coordinates': coordinates,
+      'callouts': callouts
+          .map((callout) => {'regionName': callout.name})
+          .toList(),
+    };
   }
 }

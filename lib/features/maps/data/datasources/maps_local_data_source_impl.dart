@@ -13,27 +13,22 @@ class MapsLocalDataSourceImpl implements MapsLocalDataSource {
   @override
   Future<List<MapModel>> getLastMaps() async {
     final jsonString = sharedPreferences.getString(cachedMapsKey);
-    if (jsonString != null) {
-      final List decodedJson = json.decode(jsonString);
-      return decodedJson.map((json) => MapModel.fromJson(json)).toList();
-    } else {
+
+    if (jsonString == null) {
       throw Exception('No cached data');
     }
+
+    final List decodedJson = json.decode(jsonString);
+
+    return decodedJson.map((json) => MapModel.fromJson(json)).toList();
   }
 
   @override
   Future<void> cacheMaps(List<MapModel> mapsToCache) async {
     final jsonString = json.encode(
-      mapsToCache
-          .map(
-            (map) => {
-              'uuid': map.id,
-              'displayName': map.name,
-              'displayIcon': map.imageUrl,
-            },
-          )
-          .toList(),
+      mapsToCache.map((map) => map.toJson()).toList(),
     );
+
     await sharedPreferences.setString(cachedMapsKey, jsonString);
   }
 }

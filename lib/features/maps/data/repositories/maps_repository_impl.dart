@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:fpdart/fpdart.dart';
 import 'package:new_block/core/errors/failures.dart';
 import 'package:new_block/features/maps/data/datasources/maps_local_data_source.dart';
@@ -17,17 +19,41 @@ class MapsRepositoryImpl implements MapsRepository {
   @override
   Future<Either<Failure, List<ValorantMap>>> getMaps() async {
     try {
+      // Fetch maps from the remote data source.
       final remoteMaps = await remoteDataSource.getMaps();
-      final entities = remoteMaps.map((model) => model as ValorantMap).toList();
-      await localDataSource.cacheMaps(remoteMaps);
 
-      return Right(entities);
-    } catch (e) {
+      // Cache remote data without affecting a successful API result.
+      try {
+        await localDataSource.cacheMaps(remoteMaps);
+      } catch (cacheError, stackTrace) {
+        developer.log(
+          'Failed to cache remote maps',
+          name: 'MapsRepositoryImpl',
+          error: cacheError,
+          stackTrace: stackTrace,
+        );
+      }
+
+      return Right(remoteMaps);
+    } on Failure catch (remoteFailure, stackTrace) {
+      developer.log(
+        'Remote request failed. Trying local cache.',
+        name: 'MapsRepositoryImpl',
+        error: remoteFailure,
+        stackTrace: stackTrace,
+      );
+
       try {
         final localMaps = await localDataSource.getLastMaps();
         return Right(localMaps);
-      } catch (cacheError) {
-        // اگه کش هم خالی بود، ارور میدیم
+      } catch (cacheError, cacheStackTrace) {
+        developer.log(
+          'Failed to retrieve cached maps',
+          name: 'MapsRepositoryImpl',
+          error: cacheError,
+          stackTrace: cacheStackTrace,
+        );
+
         return const Left(
           CacheFailure('No internet and no cached data available.'),
         );
