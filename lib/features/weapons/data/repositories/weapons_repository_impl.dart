@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:fpdart/fpdart.dart';
 import 'package:new_block/core/errors/failures.dart';
 import 'package:new_block/features/weapons/domain/entities/weapon.dart';
@@ -7,26 +9,51 @@ import 'package:new_block/features/weapons/data/datasources/weapons_remote_data_
 
 class WeaponsRepositoryImpl implements WeaponsRepository {
   final WeaponsRemoteDataSource remoteDataSource;
-  final WeaponsLocalDataSource localDataSource; // ← اضافه شد
+  final WeaponsLocalDataSource localDataSource;
 
   WeaponsRepositoryImpl({
     required this.remoteDataSource,
-    required this.localDataSource, // ← اضافه شد
+    required this.localDataSource,
   });
 
   @override
   Future<Either<Failure, List<Weapon>>> getWeapons() async {
     try {
+      // Fetch weapons from the remote data source.
       final remoteWeapons = await remoteDataSource.getWeapons();
-      await localDataSource.cacheWeapons(remoteWeapons);
+
+      // Cache remote data without affecting a successful API result.
+      try {
+        await localDataSource.cacheWeapons(remoteWeapons);
+      } catch (cacheError, stackTrace) {
+        developer.log(
+          'Failed to cache remote weapons',
+          name: 'WeaponsRepositoryImpl',
+          error: cacheError,
+          stackTrace: stackTrace,
+        );
+      }
 
       return Right(remoteWeapons);
-    } catch (e) {
+    } on Failure catch (remoteFailure, stackTrace) {
+      developer.log(
+        'Remote request failed. Trying local cache.',
+        name: 'WeaponsRepositoryImpl',
+        error: remoteFailure,
+        stackTrace: stackTrace,
+      );
+
       try {
         final localWeapons = await localDataSource.getLastWeapons();
         return Right(localWeapons);
-      } catch (cacheError) {
-        // ❌ خطا: خطا رو توی Left بذار (دیگه throw نمیکنیم)
+      } catch (cacheError, cacheStackTrace) {
+        developer.log(
+          'Failed to retrieve cached weapons',
+          name: 'WeaponsRepositoryImpl',
+          error: cacheError,
+          stackTrace: cacheStackTrace,
+        );
+
         return const Left(
           CacheFailure('No internet and no cached data available.'),
         );

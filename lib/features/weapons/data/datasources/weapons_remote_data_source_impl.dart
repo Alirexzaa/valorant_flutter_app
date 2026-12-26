@@ -30,10 +30,20 @@ class WeaponsRemoteDataSourceImpl implements WeaponsRemoteDataSource {
       final List results = data['data'];
       return results.map((json) => WeaponModel.fromJson(json)).toList();
     } on DioException catch (e) {
+      // Preserve failures created by DioClient interceptors.
       if (e.error is Failure) {
-        throw Exception((e.error as Failure).message);
+        throw e.error as Failure;
       }
-      throw Exception('Failed to load weapons');
+
+      // Convert HTTP response errors into ServerFailure.
+      if (e.response != null) {
+        throw ServerFailure(
+          'Failed to load weapons (HTTP ${e.response?.statusCode}).',
+        );
+      }
+
+      // Preserve unexpected Dio exceptions.
+      rethrow;
     }
   }
 }
