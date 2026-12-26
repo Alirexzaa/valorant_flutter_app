@@ -1,8 +1,9 @@
+import 'dart:developer' as developer;
+
 import 'package:fpdart/fpdart.dart';
 import 'package:new_block/core/errors/failures.dart';
-import 'package:new_block/features/agents/domain/repositories/favorites_repository.dart';
-
 import 'package:new_block/features/agents/data/datasources/favorites_remote_data_source.dart';
+import 'package:new_block/features/agents/domain/repositories/favorites_repository.dart';
 
 class FavoritesRepositoryImpl implements FavoritesRepository {
   final FavoritesRemoteDataSource remoteDataSource;
@@ -17,9 +18,15 @@ class FavoritesRepositoryImpl implements FavoritesRepository {
     try {
       await remoteDataSource.toggleFavorite(agentId, isFavorite);
       return const Right(null);
-    } catch (e) {
-      print('🔥 Firestore Actual Error: $e'); // ✅ خطای واقعی رو چاپ میکنه
-      return Left(ServerFailure('Failed to update favorite: $e'));
+    } catch (error, stackTrace) {
+      developer.log(
+        'Failed to update favorite',
+        name: 'FavoritesRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      return Left(ServerFailure('Failed to update favorite: $error'));
     }
   }
 
