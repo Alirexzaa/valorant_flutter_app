@@ -78,7 +78,7 @@ Future<void> init() async {
     () => AgentsRepositoryImpl(remoteDataSource: sl(), localDataSource: sl()),
   );
   sl.registerLazySingleton<AgentsRemoteDataSource>(
-    () => AgentsRemoteDataSourceImpl(dioClient: sl()),
+    () => AgentsRemoteDataSourceImpl(dioClient: sl(), languageCubit: sl()),
   );
   sl.registerLazySingleton<AgentsLocalDataSource>(
     () => AgentsLocalDataSourceImpl(sharedPreferences: sl()),
@@ -107,7 +107,7 @@ Future<void> init() async {
     () => WeaponsRepositoryImpl(remoteDataSource: sl(), localDataSource: sl()),
   );
   sl.registerLazySingleton<WeaponsRemoteDataSource>(
-    () => WeaponsRemoteDataSourceImpl(dioClient: sl()),
+    () => WeaponsRemoteDataSourceImpl(dioClient: sl(), languageCubit: sl()),
   );
   sl.registerLazySingleton<WeaponsLocalDataSource>(
     () => WeaponsLocalDataSourceImpl(sharedPreferences: sl()),

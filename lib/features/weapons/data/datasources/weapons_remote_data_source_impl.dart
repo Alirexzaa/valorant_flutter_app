@@ -1,33 +1,38 @@
 import 'package:dio/dio.dart';
-import 'package:new_block/core/network/dio_client.dart';
-import 'package:new_block/features/weapons/data/models/weapon_model.dart';
-import 'package:new_block/features/weapons/data/datasources/weapons_remote_data_source.dart';
 import 'package:new_block/core/errors/failures.dart';
-
-// ✅ ایمپورت‌های مربوط به زبان
-import 'package:new_block/core/injection_container.dart';
 import 'package:new_block/core/language_cubit.dart';
+import 'package:new_block/core/network/dio_client.dart';
+import 'package:new_block/features/weapons/data/datasources/weapons_remote_data_source.dart';
+import 'package:new_block/features/weapons/data/models/weapon_model.dart';
 
 class WeaponsRemoteDataSourceImpl implements WeaponsRemoteDataSource {
   final DioClient dioClient;
+  final LanguageCubit languageCubit;
 
-  WeaponsRemoteDataSourceImpl({required this.dioClient});
+  WeaponsRemoteDataSourceImpl({
+    required this.dioClient,
+    required this.languageCubit,
+  });
 
   @override
   Future<List<WeaponModel>> getWeapons() async {
     try {
-      // ✅ گرفتن زبان فعلی
-      final currentLanguage = sl<LanguageCubit>().state;
+      final currentLanguage = languageCubit.state;
 
       final response = await dioClient.dio.get(
         '/weapons',
-        queryParameters: {
-          'language': currentLanguage, // ✅ ارسال زبان به API
-        },
+        queryParameters: {'language': currentLanguage},
       );
 
-      final data = response.data;
-      final List results = data['data'];
+      final responseData = response.data;
+
+      if (responseData is! Map<String, dynamic> ||
+          responseData['data'] is! List) {
+        throw const ServerFailure('Invalid weapons response format.');
+      }
+
+      final List results = responseData['data'] as List;
+
       return results.map((json) => WeaponModel.fromJson(json)).toList();
     } on DioException catch (e) {
       // Preserve failures created by DioClient interceptors.
