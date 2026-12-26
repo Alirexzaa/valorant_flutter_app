@@ -79,7 +79,7 @@ void main() {
     // ═══════════════════════════════════════════
     test('should return locally cached data when remote data source throws an error', () async {
       when(() => mockRemoteDataSource.getAgents())
-          .thenThrow(Exception('No Internet'));
+          .thenThrow(const NetworkFailure('No Internet'));
       when(() => mockLocalDataSource.getLastAgents())
           .thenAnswer((_) async => tAgents);
 
@@ -102,7 +102,7 @@ void main() {
       'should return Left(CacheFailure) when remote and local both fail',
       () async {
         when(() => mockRemoteDataSource.getAgents())
-            .thenThrow(Exception('No Internet'));
+            .thenThrow(const NetworkFailure('No Internet'));
         when(() => mockLocalDataSource.getLastAgents())
             .thenThrow(Exception('No Cache'));
 
@@ -141,5 +141,24 @@ void main() {
 
       verifyNever(() => mockLocalDataSource.getLastAgents());
     });
+
+    test(
+      'should propagate unexpected errors without falling back to cache',
+      () async {
+        // Arrange
+        when(() => mockRemoteDataSource.getAgents())
+            .thenThrow(FormatException('Invalid agent data'));
+
+        // Act & Assert
+        await expectLater(
+          repository.getAgents(),
+          throwsA(isA<FormatException>()),
+        );
+
+        verify(() => mockRemoteDataSource.getAgents()).called(1);
+        verifyNever(() => mockLocalDataSource.getLastAgents());
+        verifyNever(() => mockLocalDataSource.cacheAgents(tAgents));
+      },
+    );
   });
 }

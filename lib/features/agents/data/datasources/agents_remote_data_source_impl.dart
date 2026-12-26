@@ -31,10 +31,20 @@ class AgentsRemoteDataSourceImpl implements AgentsRemoteDataSource {
       final List results = data['data'];
       return results.map((json) => AgentModel.fromJson(json)).toList();
     } on DioException catch (e) {
+      // Preserve failures created by DioClient interceptors.
       if (e.error is Failure) {
-        throw Exception((e.error as Failure).message);
+        throw e.error as Failure;
       }
-      throw Exception('Failed to load agents');
+
+      // Convert HTTP response errors into ServerFailure.
+      if (e.response != null) {
+        throw ServerFailure(
+          'Failed to load agents (HTTP ${e.response?.statusCode}).',
+        );
+      }
+
+      // Preserve unexpected Dio exceptions.
+      rethrow;
     }
   }
 }

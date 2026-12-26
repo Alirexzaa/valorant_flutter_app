@@ -22,7 +22,7 @@ class AgentsRepositoryImpl implements AgentsRepository {
       // Fetch agents from the remote data source.
       final remoteAgents = await remoteDataSource.getAgents();
 
-      // Cache the remote data without affecting the successful API result.
+      // Cache remote data without affecting a successful API result.
       try {
         await localDataSource.cacheAgents(remoteAgents);
       } catch (cacheError, stackTrace) {
@@ -35,15 +35,14 @@ class AgentsRepositoryImpl implements AgentsRepository {
       }
 
       return Right(remoteAgents);
-    } catch (remoteError, stackTrace) {
+    } on Failure catch (remoteFailure, stackTrace) {
       developer.log(
-        'Failed to fetch remote agents. Trying local cache.',
+        'Remote request failed. Trying local cache.',
         name: 'AgentsRepositoryImpl',
-        error: remoteError,
+        error: remoteFailure,
         stackTrace: stackTrace,
       );
 
-      // Fall back to locally cached agents.
       try {
         final localAgents = await localDataSource.getLastAgents();
         return Right(localAgents);
