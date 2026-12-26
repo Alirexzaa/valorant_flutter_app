@@ -11,7 +11,6 @@ class CacheFailure extends Failure {
   const CacheFailure(super.message);
 }
 
-// ⬇️ خطاهای جدید شبکه
 class NetworkFailure extends Failure {
   const NetworkFailure([super.message = 'اتصال به اینترنت را بررسی کنید.']);
 }

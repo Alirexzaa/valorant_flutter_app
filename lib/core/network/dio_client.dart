@@ -28,6 +28,7 @@ class DioClient {
         onError: (DioException error, ErrorInterceptorHandler handler) {
           // بر اساس نوع خطا، پیام مناسب رو برمیگردونیم
           if (error.type == DioExceptionType.connectionTimeout ||
+              error.type == DioExceptionType.sendTimeout ||
               error.type == DioExceptionType.receiveTimeout) {
             return handler.reject(
               DioException(
