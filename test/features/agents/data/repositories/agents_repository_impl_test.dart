@@ -115,5 +115,31 @@ void main() {
         );
       },
     );
+
+    test('should return remote data even when caching fails', () async {
+      // Arrange
+      when(() => mockRemoteDataSource.getAgents())
+          .thenAnswer((_) async => tAgents);
+
+      when(() => mockLocalDataSource.cacheAgents(tAgents))
+          .thenThrow(Exception('Cache write failed'));
+
+      // Act
+      final result = await repository.getAgents();
+
+      // Assert
+      result.fold(
+        (failure) => fail('Should return remote data even when caching fails'),
+        (agents) {
+          expect(agents.length, 2);
+          expect(agents.first.id, '1');
+        },
+      );
+
+      verify(() => mockRemoteDataSource.getAgents()).called(1);
+      verify(() => mockLocalDataSource.cacheAgents(tAgents)).called(1);
+
+      verifyNever(() => mockLocalDataSource.getLastAgents());
+    });
   });
 }
