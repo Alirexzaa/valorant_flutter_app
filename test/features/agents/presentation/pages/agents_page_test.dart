@@ -87,6 +87,10 @@ void main() {
           ),
         ),
       );
+
+      // Allow the animation timer and transitions to complete.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(GridView), findsOneWidget);
       expect(find.text('Jett'), findsOneWidget);
     });
