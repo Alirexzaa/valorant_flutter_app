@@ -8,32 +8,31 @@ class AgentModel extends Agent {
     required super.imageUrl,
     required super.description,
     required super.fullPortrait,
-    required super.backgroundImage, // ✅ این خط جا افتاده بود
+    required super.backgroundImage,
     required super.backgroundColors,
     required super.abilities,
   });
+
   factory AgentModel.fromJson(Map<String, dynamic> json) {
-    // تابعی برای پاک کردن تگ‌های HTML (مثل <whitebold>)
+    // Remove HTML tags from API text fields.
     String cleanHtml(String? text) {
       if (text == null) return '';
-      // این Regex هر چیزی که بین < و > هست رو پیدا میکنه و پاکش میکنه
       return text.replaceAll(RegExp(r'<[^>]*>'), '');
     }
 
-    // تبدیل لیست توانایی‌ها
+    // Parse agent abilities.
     final List<Ability> abilitiesList =
         (json['abilities'] as List<dynamic>? ?? [])
             .map(
               (ability) => Ability(
                 name: ability['displayName'] ?? 'Unknown',
-                // ✅ اینجا تگ‌ها رو پاک میکنیم
                 description: cleanHtml(ability['description']),
                 iconUrl: ability['displayIcon'] ?? '',
               ),
             )
             .toList();
 
-    // تبدیل لیست رنگ‌ها
+    // Parse background gradient colors.
     final List<String> colors =
         (json['backgroundGradientColors'] as List<dynamic>? ??
                 ['#ff4655', '#0f1923'])
@@ -47,10 +46,33 @@ class AgentModel extends Agent {
       imageUrl: json['displayIcon'] ?? '',
       description: cleanHtml(json['description']),
       fullPortrait: json['fullPortrait'] ?? json['displayIcon'] ?? '',
-      // ✅ استخراج عکس پس‌زمینه
       backgroundImage: json['background'] ?? '',
       backgroundColors: colors,
       abilities: abilitiesList,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'uuid': id,
+      'displayName': name,
+      'role': {'displayName': role},
+      'displayIcon': imageUrl,
+      'description': description,
+      'fullPortrait': fullPortrait,
+      'background': backgroundImage,
+      'backgroundGradientColors': backgroundColors
+          .map((color) => color.replaceFirst(RegExp(r'^#'), ''))
+          .toList(),
+      'abilities': abilities
+          .map(
+            (ability) => {
+              'displayName': ability.name,
+              'description': ability.description,
+              'displayIcon': ability.iconUrl,
+            },
+          )
+          .toList(),
+    };
   }
 }

@@ -25,16 +25,7 @@ class AgentsLocalDataSourceImpl implements AgentsLocalDataSource {
   @override
   Future<void> cacheAgents(List<AgentModel> agentsToCache) async {
     final jsonString = json.encode(
-      agentsToCache
-          .map(
-            (agent) => {
-              'uuid': agent.id,
-              'displayName': agent.name,
-              'role': {'displayName': agent.role},
-              'displayIcon': agent.imageUrl,
-            },
-          )
-          .toList(),
+      agentsToCache.map((agent) => agent.toJson()).toList(),
     );
     await sharedPreferences.setString(cachedAgentsKey, jsonString);
   }
