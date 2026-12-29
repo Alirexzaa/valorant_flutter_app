@@ -12,6 +12,14 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl({required this.remoteDataSource});
 
   @override
+  Stream<AppUser?> authStateChanges() {
+    return remoteDataSource.authStateChanges().map(
+      (user) =>
+          user == null ? null : AppUser(uid: user.uid, email: user.email ?? ''),
+    );
+  }
+
+  @override
   Future<Either<Failure, AppUser>> signIn(String email, String password) async {
     try {
       final user = await remoteDataSource.signIn(email, password);

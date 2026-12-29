@@ -56,10 +56,11 @@ extension AuthStatePatterns on AuthState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthInitial value)?  initial,TResult Function( AuthLoading value)?  loading,TResult Function( AuthSuccess value)?  success,TResult Function( AuthError value)?  error,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthChecking value)?  checking,TResult Function( AuthInitial value)?  initial,TResult Function( AuthLoading value)?  loading,TResult Function( AuthSuccess value)?  success,TResult Function( AuthError value)?  error,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case AuthInitial() when initial != null:
+case AuthChecking() when checking != null:
+return checking(_that);case AuthInitial() when initial != null:
 return initial(_that);case AuthLoading() when loading != null:
 return loading(_that);case AuthSuccess() when success != null:
 return success(_that);case AuthError() when error != null:
@@ -81,10 +82,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthInitial value)  initial,required TResult Function( AuthLoading value)  loading,required TResult Function( AuthSuccess value)  success,required TResult Function( AuthError value)  error,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthChecking value)  checking,required TResult Function( AuthInitial value)  initial,required TResult Function( AuthLoading value)  loading,required TResult Function( AuthSuccess value)  success,required TResult Function( AuthError value)  error,}){
 final _that = this;
 switch (_that) {
-case AuthInitial():
+case AuthChecking():
+return checking(_that);case AuthInitial():
 return initial(_that);case AuthLoading():
 return loading(_that);case AuthSuccess():
 return success(_that);case AuthError():
@@ -102,10 +104,11 @@ return error(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthInitial value)?  initial,TResult? Function( AuthLoading value)?  loading,TResult? Function( AuthSuccess value)?  success,TResult? Function( AuthError value)?  error,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthChecking value)?  checking,TResult? Function( AuthInitial value)?  initial,TResult? Function( AuthLoading value)?  loading,TResult? Function( AuthSuccess value)?  success,TResult? Function( AuthError value)?  error,}){
 final _that = this;
 switch (_that) {
-case AuthInitial() when initial != null:
+case AuthChecking() when checking != null:
+return checking(_that);case AuthInitial() when initial != null:
 return initial(_that);case AuthLoading() when loading != null:
 return loading(_that);case AuthSuccess() when success != null:
 return success(_that);case AuthError() when error != null:
@@ -126,13 +129,14 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( AppUser user)?  success,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  checking,TResult Function()?  initial,TResult Function( AppUser? user)?  loading,TResult Function( AppUser user)?  success,TResult Function( String message,  AppUser? user)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case AuthInitial() when initial != null:
+case AuthChecking() when checking != null:
+return checking();case AuthInitial() when initial != null:
 return initial();case AuthLoading() when loading != null:
-return loading();case AuthSuccess() when success != null:
+return loading(_that.user);case AuthSuccess() when success != null:
 return success(_that.user);case AuthError() when error != null:
-return error(_that.message);case _:
+return error(_that.message,_that.user);case _:
   return orElse();
 
 }
@@ -150,13 +154,14 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( AppUser user)  success,required TResult Function( String message)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  checking,required TResult Function()  initial,required TResult Function( AppUser? user)  loading,required TResult Function( AppUser user)  success,required TResult Function( String message,  AppUser? user)  error,}) {final _that = this;
 switch (_that) {
-case AuthInitial():
+case AuthChecking():
+return checking();case AuthInitial():
 return initial();case AuthLoading():
-return loading();case AuthSuccess():
+return loading(_that.user);case AuthSuccess():
 return success(_that.user);case AuthError():
-return error(_that.message);}
+return error(_that.message,_that.user);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -170,13 +175,14 @@ return error(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( AppUser user)?  success,TResult? Function( String message)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  checking,TResult? Function()?  initial,TResult? Function( AppUser? user)?  loading,TResult? Function( AppUser user)?  success,TResult? Function( String message,  AppUser? user)?  error,}) {final _that = this;
 switch (_that) {
-case AuthInitial() when initial != null:
+case AuthChecking() when checking != null:
+return checking();case AuthInitial() when initial != null:
 return initial();case AuthLoading() when loading != null:
-return loading();case AuthSuccess() when success != null:
+return loading(_that.user);case AuthSuccess() when success != null:
 return success(_that.user);case AuthError() when error != null:
-return error(_that.message);case _:
+return error(_that.message,_that.user);case _:
   return null;
 
 }
@@ -187,9 +193,41 @@ return error(_that.message);case _:
 /// @nodoc
 
 
+class AuthChecking implements AuthState {
+  const AuthChecking();
+
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthChecking);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'AuthState.checking()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
 class AuthInitial implements AuthState {
   const AuthInitial();
-  
+
 
 
 
@@ -220,40 +258,76 @@ String toString() {
 
 
 class AuthLoading implements AuthState {
-  const AuthLoading();
-  
+  const AuthLoading({this.user});
 
 
+ final  AppUser? user;
 
+/// Create a copy of AuthState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthLoadingCopyWith<AuthLoading> get copyWith => _$AuthLoadingCopyWithImpl<AuthLoading>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLoading);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLoading&&(identical(other.user, user) || other.user == user));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,user);
+}
 
 @override
 String toString() {
-    return 'AuthState.loading()';
+    return 'AuthState.loading(user: $user)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $AuthLoadingCopyWith<$Res> implements $AuthStateCopyWith<$Res> {
+  factory $AuthLoadingCopyWith(AuthLoading value, $Res Function(AuthLoading) _then) = _$AuthLoadingCopyWithImpl;
+@useResult
+$Res call({
+ AppUser? user
+});
 
 
+
+
+}
+/// @nodoc
+class _$AuthLoadingCopyWithImpl<$Res>
+    implements $AuthLoadingCopyWith<$Res> {
+  _$AuthLoadingCopyWithImpl(this._self, this._then);
+
+  final AuthLoading _self;
+  final $Res Function(AuthLoading) _then;
+
+/// Create a copy of AuthState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? user = freezed,}) {
+  return _then(AuthLoading(
+user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as AppUser?,
+  ));
+}
+
+
+}
 
 /// @nodoc
 
 
 class AuthSuccess implements AuthState {
   const AuthSuccess(this.user);
-  
+
 
  final  AppUser user;
 
@@ -320,10 +394,11 @@ as AppUser,
 
 
 class AuthError implements AuthState {
-  const AuthError(this.message);
-  
+  const AuthError(this.message, {this.user});
+
 
  final  String message;
+ final  AppUser? user;
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
@@ -335,18 +410,18 @@ $AuthErrorCopyWith<AuthError> get copyWith => _$AuthErrorCopyWithImpl<AuthError>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthError&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthError&&(identical(other.message, message) || other.message == message)&&(identical(other.user, user) || other.user == user));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,message);
+    return Object.hash(runtimeType,message,user);
 }
 
 @override
 String toString() {
-    return 'AuthState.error(message: $message)';
+    return 'AuthState.error(message: $message, user: $user)';
 }
 
 
@@ -357,7 +432,7 @@ abstract mixin class $AuthErrorCopyWith<$Res> implements $AuthStateCopyWith<$Res
   factory $AuthErrorCopyWith(AuthError value, $Res Function(AuthError) _then) = _$AuthErrorCopyWithImpl;
 @useResult
 $Res call({
- String message
+ String message, AppUser? user
 });
 
 
@@ -374,10 +449,11 @@ class _$AuthErrorCopyWithImpl<$Res>
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? message = null,Object? user = freezed,}) {
   return _then(AuthError(
 null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,
+as String,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as AppUser?,
   ));
 }
 

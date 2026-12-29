@@ -5,8 +5,9 @@ part 'auth_state.freezed.dart';
 
 @freezed
 sealed class AuthState with _$AuthState {
+  const factory AuthState.checking() = AuthChecking;
   const factory AuthState.initial() = AuthInitial;
-  const factory AuthState.loading() = AuthLoading;
+  const factory AuthState.loading({AppUser? user}) = AuthLoading;
   const factory AuthState.success(AppUser user) = AuthSuccess;
-  const factory AuthState.error(String message) = AuthError;
+  const factory AuthState.error(String message, {AppUser? user}) = AuthError;
 }

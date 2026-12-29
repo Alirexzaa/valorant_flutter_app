@@ -14,6 +14,7 @@ import 'package:new_block/features/auth/domain/usecases/sign_in_usecase.dart';
 import 'package:new_block/features/auth/domain/usecases/sign_out_usecase.dart';
 import 'package:new_block/features/auth/domain/usecases/sign_up_usecase.dart';
 import 'package:new_block/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:new_block/features/auth/domain/usecases/watch_auth_state_usecase.dart';
 
 // Agents
 import 'package:new_block/features/agents/data/datasources/agents_local_data_source.dart';
@@ -152,18 +153,22 @@ Future<void> init() async {
       signInUseCase: sl(),
       signUpUseCase: sl(),
       signOutUseCase: sl(),
+      watchAuthStateUseCase: sl(),
     ),
   );
+
   sl.registerLazySingleton(() => SignInUseCase(sl()));
   sl.registerLazySingleton(() => SignUpUseCase(sl()));
   sl.registerLazySingleton(() => SignOutUseCase(sl()));
+  sl.registerLazySingleton(() => WatchAuthStateUseCase(sl()));
+
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(remoteDataSource: sl()),
   );
+
   sl.registerLazySingleton<AuthRemoteDataSource>(
     () => AuthRemoteDataSourceImpl(firebaseAuth: sl()),
   );
-
   // ═══════════════════════════════════════════
   // External / Core
   // ═══════════════════════════════════════════

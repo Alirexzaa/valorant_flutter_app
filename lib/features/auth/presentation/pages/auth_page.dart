@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:new_block/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:new_block/features/auth/presentation/bloc/auth_event.dart';
 import 'package:new_block/features/auth/presentation/bloc/auth_state.dart';
@@ -28,9 +27,7 @@ class _AuthPageState extends State<AuthPage> {
     return Scaffold(
       body: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
-          if (state is AuthSuccess) {
-            context.go('/dashboard');
-          } else if (state is AuthError) {
+          if (state is AuthError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),

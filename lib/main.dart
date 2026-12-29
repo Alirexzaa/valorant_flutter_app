@@ -9,6 +9,7 @@ import 'package:new_block/features/weapons/presentation/bloc/weapons_bloc.dart';
 import 'package:new_block/firebase_options.dart';
 import 'package:new_block/core/injection_container.dart' as di;
 import 'package:new_block/core/app_router.dart';
+import 'package:go_router/go_router.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,15 +18,41 @@ void main() async {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final GoRouterRefreshStream _authRefresh;
+  late final AuthBloc _authBloc;
+  late final GoRouter _appRouter;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _authBloc = di.sl<AuthBloc>();
+    _authRefresh = GoRouterRefreshStream(_authBloc.stream);
+    _appRouter = createAppRouter(_authBloc, _authRefresh);
+  }
+
+  @override
+  void dispose() {
+    _appRouter.dispose();
+    _authRefresh.dispose();
+    _authBloc.close();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
         BlocProvider<AgentsBloc>(create: (_) => di.sl<AgentsBloc>()),
-        BlocProvider<AuthBloc>(create: (_) => di.sl<AuthBloc>()),
+        BlocProvider<AuthBloc>.value(value: _authBloc),
         BlocProvider<WeaponsBloc>(create: (_) => di.sl<WeaponsBloc>()),
         BlocProvider<LanguageCubit>(create: (_) => di.sl<LanguageCubit>()),
       ],
@@ -38,7 +65,7 @@ class MyApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: ThemeData.dark(useMaterial3: true)
                 .copyWith(scaffoldBackgroundColor: const Color(0xFF0F1923)),
-            routerConfig: appRouter,
+            routerConfig: _appRouter,
             locale: locale,
             localizationsDelegates: const [
               AppLocalizations.delegate,

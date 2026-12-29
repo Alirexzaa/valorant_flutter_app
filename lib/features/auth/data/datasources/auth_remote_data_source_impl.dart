@@ -8,6 +8,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   AuthRemoteDataSourceImpl({required this.firebaseAuth});
 
   @override
+  Stream<User?> authStateChanges() {
+    return firebaseAuth.authStateChanges();
+  }
+
+  @override
   Future<User> signIn(String email, String password) async {
     final credential = await firebaseAuth.signInWithEmailAndPassword(
       email: email,

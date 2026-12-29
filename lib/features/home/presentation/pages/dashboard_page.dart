@@ -65,7 +65,6 @@ class DashboardPage extends StatelessWidget {
             tooltip: t.signOut,
             onPressed: () {
               context.read<AuthBloc>().add(const SignOutRequested());
-              context.go('/login');
             },
           ),
         ],
