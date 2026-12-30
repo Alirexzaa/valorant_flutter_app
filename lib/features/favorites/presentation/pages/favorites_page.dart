@@ -7,15 +7,37 @@ import 'package:new_block/features/agents/presentation/bloc/agents_bloc.dart';
 import 'package:new_block/features/agents/presentation/bloc/agents_state.dart';
 import 'package:new_block/features/weapons/presentation/bloc/weapons_bloc.dart';
 import 'package:new_block/features/weapons/presentation/bloc/weapons_state.dart';
+import 'package:new_block/features/agents/presentation/bloc/agents_event.dart';
+import 'package:new_block/features/weapons/presentation/bloc/weapons_event.dart';
+import 'package:new_block/core/widgets/error_view_widget.dart';
 import 'package:new_block/l10n/app_localizations.dart';
 
-class FavoritesPage extends StatelessWidget {
+class FavoritesPage extends StatefulWidget {
   const FavoritesPage({super.key});
+
+  @override
+  State<FavoritesPage> createState() => _FavoritesPageState();
+}
+
+class _FavoritesPageState extends State<FavoritesPage> {
+  @override
+  void initState() {
+    super.initState();
+
+    final agentsBloc = context.read<AgentsBloc>();
+    if (agentsBloc.state is AgentsInitial) {
+      agentsBloc.add(const FetchAgentsEvent());
+    }
+
+    final weaponsBloc = context.read<WeaponsBloc>();
+    if (weaponsBloc.state is WeaponsInitial) {
+      weaponsBloc.add(const FetchWeaponsEvent());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -60,15 +82,21 @@ class _FavoriteAgentsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-
     return BlocBuilder<AgentsBloc, AgentsState>(
       builder: (context, state) {
         if (state is AgentsSuccess) {
           final favorites = state.agents
               .where((a) => state.favoriteIds.contains(a.id))
               .toList();
-          if (favorites.isEmpty) return Center(child: Text(t.noFavorites));
+          if (favorites.isEmpty) {
+            return Center(
+              child: Icon(
+                Icons.favorite_border,
+                size: 72,
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+            );
+          }
 
           return GridView.builder(
             padding: const EdgeInsets.all(16),
@@ -119,6 +147,14 @@ class _FavoriteAgentsTab extends StatelessWidget {
             },
           );
         }
+        if (state is AgentsError) {
+          return ErrorViewWidget(
+            message: state.message,
+            onRetry: () {
+              context.read<AgentsBloc>().add(const FetchAgentsEvent());
+            },
+          );
+        }
         return const Center(child: CircularProgressIndicator());
       },
     );
@@ -133,15 +169,21 @@ class _FavoriteWeaponsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-
     return BlocBuilder<WeaponsBloc, WeaponsState>(
       builder: (context, state) {
         if (state is WeaponsSuccess) {
           final favorites = state.weapons
               .where((w) => state.favoriteIds.contains(w.id))
               .toList();
-          if (favorites.isEmpty) return Center(child: Text(t.noFavorites));
+          if (favorites.isEmpty) {
+            return Center(
+              child: Icon(
+                Icons.gps_fixed,
+                size: 72,
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+            );
+          }
 
           return ListView.builder(
             padding: const EdgeInsets.all(16),
@@ -184,6 +226,14 @@ class _FavoriteWeaponsTab extends StatelessWidget {
                   ),
                 ),
               );
+            },
+          );
+        }
+        if (state is WeaponsError) {
+          return ErrorViewWidget(
+            message: state.message,
+            onRetry: () {
+              context.read<WeaponsBloc>().add(const FetchWeaponsEvent());
             },
           );
         }
