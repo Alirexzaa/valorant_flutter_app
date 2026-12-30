@@ -204,48 +204,52 @@ void main() {
     expect(find.byType(AuthPage), findsOneWidget);
 
     // Enter credentials.
-    final textFields = find.byType(TextField);
+    await tester.enterText(
+      find.byKey(const Key('login_email_field')),
+      'test@example.com',
+    );
 
-    await tester.enterText(textFields.at(0), 'test@example.com');
+    await tester.enterText(
+      find.byKey(const Key('login_password_field')),
+      'password123',
+    );
 
-    await tester.enterText(textFields.at(1), 'password123');
-
-    await tester.tap(find.byType(ElevatedButton).first);
-
+    await tester.tap(find.byKey(const Key('login_submit_button')));
     await tester.pumpAndSettle();
 
     // Verify successful login.
     expect(find.byType(DashboardPage), findsOneWidget);
 
     // Navigate through all five tabs.
-    final destinations = find.byType(NavigationDestination);
-
-    expect(destinations, findsNWidgets(5));
-
-    await tester.tap(destinations.at(1));
+    // Navigate to Agents.
+    await tester.tap(find.byKey(const Key('navigation_agents_tab')));
     await tester.pumpAndSettle();
     expect(find.byType(AgentsPage), findsOneWidget);
 
-    await tester.tap(destinations.at(2));
+    // Navigate to Weapons.
+    await tester.tap(find.byKey(const Key('navigation_weapons_tab')));
     await tester.pumpAndSettle();
     expect(find.byType(WeaponsPage), findsOneWidget);
 
-    await tester.tap(destinations.at(3));
+    // Navigate to Maps.
+    await tester.tap(find.byKey(const Key('navigation_maps_tab')));
     await tester.pumpAndSettle();
     expect(find.byType(MapsPage), findsOneWidget);
 
-    await tester.tap(destinations.at(4));
+    // Navigate to Favorites.
+    await tester.tap(find.byKey(const Key('navigation_favorites_tab')));
     await tester.pumpAndSettle();
     expect(find.byType(FavoritesPage), findsOneWidget);
 
     // Return to dashboard.
-    await tester.tap(destinations.at(0));
+    await tester.tap(find.byKey(const Key('navigation_home_tab')));
     await tester.pumpAndSettle();
 
     expect(find.byType(DashboardPage), findsOneWidget);
+    expect(find.byType(DashboardPage), findsOneWidget);
 
     // Logout.
-    await tester.tap(find.byIcon(Icons.logout));
+    await tester.tap(find.byKey(const Key('dashboard_logout_button')));
     await tester.pumpAndSettle();
 
     // Verify redirect to login.

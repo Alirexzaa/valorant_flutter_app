@@ -61,6 +61,7 @@ class DashboardPage extends StatelessWidget {
           ),
           // دکمه خروج
           IconButton(
+            key: const Key('dashboard_logout_button'),
             icon: const Icon(Icons.logout, color: Colors.white),
             tooltip: t.signOut,
             onPressed: () {

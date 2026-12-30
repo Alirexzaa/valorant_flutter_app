@@ -31,26 +31,31 @@ class MainShellPage extends StatelessWidget {
         indicatorColor: Colors.redAccent.withValues(alpha: 0.3),
         destinations: [
           NavigationDestination(
+            key: const Key('navigation_home_tab'),
             icon: const Icon(Icons.home_outlined, color: Colors.white70),
             selectedIcon: const Icon(Icons.home, color: Colors.redAccent),
             label: t.home,
           ),
           NavigationDestination(
+            key: const Key('navigation_agents_tab'),
             icon: const Icon(Icons.people_outline, color: Colors.white70),
             selectedIcon: const Icon(Icons.people, color: Colors.redAccent),
             label: t.agents,
           ),
           NavigationDestination(
+            key: const Key('navigation_weapons_tab'),
             icon: const Icon(Icons.gps_fixed_outlined, color: Colors.white70),
             selectedIcon: const Icon(Icons.gps_fixed, color: Colors.redAccent),
             label: t.weapons,
           ),
           NavigationDestination(
+            key: const Key('navigation_maps_tab'),
             icon: const Icon(Icons.map_outlined, color: Colors.white70),
             selectedIcon: const Icon(Icons.map, color: Colors.redAccent),
             label: t.maps,
           ),
           NavigationDestination(
+            key: const Key('navigation_favorites_tab'),
             icon: const Icon(Icons.star_border, color: Colors.white70),
             selectedIcon: const Icon(Icons.star, color: Colors.redAccent),
             label: t.favorites,

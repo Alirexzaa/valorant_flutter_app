@@ -49,6 +49,7 @@ class _AuthPageState extends State<AuthPage> {
                 ),
                 const SizedBox(height: 40),
                 TextField(
+                  key: const Key('login_email_field'),
                   controller: _emailController,
                   decoration: const InputDecoration(
                     labelText: 'ایمیل',
@@ -59,6 +60,7 @@ class _AuthPageState extends State<AuthPage> {
                 ),
                 const SizedBox(height: 16),
                 TextField(
+                  key: const Key('login_password_field'),
                   controller: _passwordController,
                   decoration: const InputDecoration(
                     labelText: 'پسورد',
@@ -80,6 +82,7 @@ class _AuthPageState extends State<AuthPage> {
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
+                            key: const Key('login_submit_button'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.redAccent,
                               padding: const EdgeInsets.symmetric(vertical: 16),
@@ -103,6 +106,7 @@ class _AuthPageState extends State<AuthPage> {
                         ),
                         const SizedBox(height: 12),
                         TextButton(
+                          key: const Key('login_signup_button'),
                           onPressed: () {
                             context.read<AuthBloc>().add(
                               SignUpRequested(
