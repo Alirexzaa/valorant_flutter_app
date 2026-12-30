@@ -16,3 +16,9 @@ class ToggleFavoriteEvent extends AgentsEvent {
   final bool isFavorite;
   const ToggleFavoriteEvent(this.agentId, this.isFavorite);
 }
+
+class AuthUserChangedEvent extends AgentsEvent {
+  final String? userId;
+
+  const AuthUserChangedEvent(this.userId);
+}

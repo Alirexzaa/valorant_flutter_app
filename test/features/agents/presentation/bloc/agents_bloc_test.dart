@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -23,7 +25,7 @@ void main() {
   late MockToggleFavoriteUseCase mockToggleFavoriteUseCase;
   late MockGetFavoriteIdsUseCase mockGetFavoriteIdsUseCase;
   late AgentsBloc bloc;
-
+  late Completer<Either<Failure, List<String>>> staleFavorites;
   const tAgents = [
     Agent(
       id: '1',
@@ -73,7 +75,6 @@ void main() {
     blocTest<AgentsBloc, AgentsState>(
       'emits [Loading, Success] when FetchAgentsEvent is added and UseCase succeeds',
       build: () {
-        // ✅ اضافه کردن mock برای دریافت لیست علاقه‌مندی‌ها
         when(() => mockGetAgentsUseCase())
             .thenAnswer((_) async => const Right(tAgents));
         when(() => mockGetFavoriteIdsUseCase())
@@ -83,7 +84,6 @@ void main() {
       act: (bloc) => bloc.add(const FetchAgentsEvent()),
       expect: () => [
         const AgentsState.loading(),
-        // ✅ حالا AgentsState.success دو تا پارامتر میگیره: (agents, favoriteIds)
         const AgentsState.success(tAgents, []),
       ],
     );
@@ -104,5 +104,90 @@ void main() {
         const AgentsState.error('Network Error'),
       ],
     );
+
+    blocTest<AgentsBloc, AgentsState>(
+      'ignores stale favorites response after user logs out',
+      build: () {
+        var favoriteCallCount = 0;
+        staleFavorites = Completer<Either<Failure, List<String>>>();
+
+        when(() => mockGetAgentsUseCase())
+            .thenAnswer((_) async => const Right(tAgents));
+
+        when(() => mockGetFavoriteIdsUseCase()).thenAnswer((_) {
+          favoriteCallCount++;
+
+          if (favoriteCallCount == 1) {
+            return Future.value(const Right(['1']));
+          }
+
+          return staleFavorites.future;
+        });
+
+        return bloc;
+      },
+      act: (bloc) async {
+        final firstSuccess = bloc.stream.firstWhere(
+          (state) => state is AgentsSuccess,
+        );
+
+        bloc.add(const FetchAgentsEvent());
+        await firstSuccess;
+
+        final authLoading = bloc.stream.firstWhere(
+          (state) => state is AgentsLoading,
+        );
+
+        bloc.add(const AuthUserChangedEvent('user-1'));
+        await authLoading;
+
+        final loggedOut = bloc.stream.firstWhere(
+          (state) => state is AgentsInitial,
+        );
+
+        bloc.add(const AuthUserChangedEvent(null));
+        await loggedOut;
+
+        staleFavorites.complete(const Right(['1']));
+
+        await Future<void>.delayed(Duration.zero);
+      },
+      expect: () => [
+        const AgentsState.loading(),
+        const AgentsState.success(tAgents, ['1']),
+        const AgentsState.loading(),
+        const AgentsState.initial(),
+      ],
+    );
   });
+  blocTest<AgentsBloc, AgentsState>(
+    'resets state when user logs out',
+    build: () {
+      when(() => mockGetAgentsUseCase())
+          .thenAnswer((_) async => const Right(tAgents));
+
+      when(() => mockGetFavoriteIdsUseCase())
+          .thenAnswer((_) async => const Right(['1']));
+
+      return bloc;
+    },
+    act: (bloc) async {
+      bloc.add(const FetchAgentsEvent());
+      await bloc.stream.firstWhere((state) => state is AgentsSuccess);
+
+      bloc.add(const AuthUserChangedEvent('user-1'));
+      await bloc.stream.firstWhere(
+        (state) => state is AgentsSuccess && state.favoriteIds.isNotEmpty,
+      );
+
+      bloc.add(const AuthUserChangedEvent(null));
+    },
+    expect: () => [
+      const AgentsState.loading(),
+      const AgentsState.success(tAgents, ['1']),
+      const AgentsState.loading(),
+      const AgentsState.success(tAgents, ['1']),
+      const AgentsState.initial(),
+    ],
+  );
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -38,6 +40,7 @@ void main() {
   late MockGetFavoriteWeaponIdsUseCase mockGetFavoriteIdsUseCase;
   late MockToggleWeaponFavoriteUseCase mockToggleFavoriteUseCase;
 
+  late Completer<Either<Failure, List<String>>> staleFavorites;
   setUp(() {
     mockGetWeaponsUseCase = MockGetWeaponsUseCase();
     mockGetFavoriteIdsUseCase = MockGetFavoriteWeaponIdsUseCase();
@@ -95,6 +98,62 @@ void main() {
       expect: () => [
         const WeaponsState.loading(),
         const WeaponsState.success(tWeapons, ['weapon-1']),
+      ],
+    );
+
+    blocTest<WeaponsBloc, WeaponsState>(
+      'ignores stale favorites response after user logs out',
+      build: () {
+        var favoriteCallCount = 0;
+        staleFavorites = Completer<Either<Failure, List<String>>>();
+
+        when(() => mockGetWeaponsUseCase())
+            .thenAnswer((_) async => const Right(tWeapons));
+
+        when(() => mockGetFavoriteIdsUseCase()).thenAnswer((_) {
+          favoriteCallCount++;
+
+          if (favoriteCallCount == 1) {
+            return Future.value(const Right(['weapon-1']));
+          }
+
+          return staleFavorites.future;
+        });
+
+        return createBloc();
+      },
+      act: (bloc) async {
+        final firstSuccess = bloc.stream.firstWhere(
+          (state) => state is WeaponsSuccess,
+        );
+
+        bloc.add(const FetchWeaponsEvent());
+        await firstSuccess;
+
+        final authLoading = bloc.stream.firstWhere(
+          (state) => state is WeaponsLoading,
+        );
+
+        bloc.add(const AuthUserChangedEvent('user-1'));
+        await authLoading;
+
+        final loggedOut = bloc.stream.firstWhere(
+          (state) => state is WeaponsInitial,
+        );
+
+        bloc.add(const AuthUserChangedEvent(null));
+        await loggedOut;
+
+        // Complete the previous user's pending request.
+        staleFavorites.complete(const Right(['weapon-1']));
+
+        await Future<void>.delayed(Duration.zero);
+      },
+      expect: () => [
+        const WeaponsState.loading(),
+        const WeaponsState.success(tWeapons, ['weapon-1']),
+        const WeaponsState.loading(),
+        const WeaponsState.initial(),
       ],
     );
   });

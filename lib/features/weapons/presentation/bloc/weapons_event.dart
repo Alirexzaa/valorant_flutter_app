@@ -11,3 +11,9 @@ class ToggleWeaponFavoriteEvent extends WeaponsEvent {
   final bool isFavorite;
   const ToggleWeaponFavoriteEvent(this.weaponId, this.isFavorite);
 }
+
+class AuthUserChangedEvent extends WeaponsEvent {
+  final String? userId;
+
+  const AuthUserChangedEvent(this.userId);
+}
