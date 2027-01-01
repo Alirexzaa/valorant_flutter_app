@@ -12,18 +12,55 @@ class MapModel extends ValorantMap {
   });
 
   factory MapModel.fromJson(Map<String, dynamic> json) {
-    final List<MapCallout> calloutsList =
-        (json['callouts'] as List<dynamic>? ?? [])
-            .map((callout) => MapCallout(name: callout['regionName'] ?? ''))
-            .toList();
+    String requiredString(Map<String, dynamic> data, String key) {
+      final value = data[key];
+
+      if (value is! String || value.trim().isEmpty) {
+        throw FormatException('Invalid or missing "$key" in map data.');
+      }
+
+      return value;
+    }
+
+    String optionalString(Map<String, dynamic> data, String key) {
+      final value = data[key];
+
+      if (value == null) return '';
+
+      if (value is! String) {
+        throw FormatException('Invalid "$key" in map data.');
+      }
+
+      return value;
+    }
+
+    // Parse map callouts.
+    final calloutsJson = json['callouts'];
+    final List<MapCallout> calloutsList = [];
+
+    if (calloutsJson != null) {
+      if (calloutsJson is! List) {
+        throw const FormatException('Invalid "callouts" in map data.');
+      }
+
+      for (final callout in calloutsJson) {
+        if (callout is! Map<String, dynamic>) {
+          throw const FormatException('Invalid callout in map data.');
+        }
+
+        final regionName = optionalString(callout, 'regionName');
+
+        calloutsList.add(MapCallout(name: regionName));
+      }
+    }
 
     return MapModel(
-      id: json['uuid'] ?? '',
-      name: json['displayName'] ?? 'Unknown Map',
-      imageUrl: json['listViewIcon'] ?? '',
-      splashUrl: json['splash'] ?? '',
-      tacticalMapUrl: json['displayIcon'] ?? '',
-      coordinates: json['coordinates'] ?? 'unknown',
+      id: requiredString(json, 'uuid'),
+      name: requiredString(json, 'displayName'),
+      imageUrl: optionalString(json, 'listViewIcon'),
+      splashUrl: optionalString(json, 'splash'),
+      tacticalMapUrl: optionalString(json, 'displayIcon'),
+      coordinates: optionalString(json, 'coordinates'),
       callouts: calloutsList,
     );
   }

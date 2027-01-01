@@ -32,23 +32,31 @@ class MapsRemoteDataSourceImpl implements MapsRemoteDataSource {
       }
 
       final List results = responseData['data'] as List;
+      final List<MapModel> maps = [];
 
-      return results.map((json) => MapModel.fromJson(json)).toList();
+      for (final item in results) {
+        if (item is! Map<String, dynamic>) {
+          throw const FormatException('Invalid map item in API response.');
+        }
+
+        maps.add(MapModel.fromJson(item));
+      }
+
+      return maps;
     } on DioException catch (e) {
-      // Preserve failures created by DioClient interceptors.
       if (e.error is Failure) {
         throw e.error as Failure;
       }
 
-      // Convert HTTP response errors into ServerFailure.
       if (e.response != null) {
         throw ServerFailure(
           'Failed to load maps (HTTP ${e.response?.statusCode}).',
         );
       }
 
-      // Preserve unexpected Dio exceptions.
       rethrow;
+    } on FormatException catch (e) {
+      throw ServerFailure('Invalid maps response data: ${e.message}');
     }
   }
 }

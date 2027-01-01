@@ -25,15 +25,11 @@ void main() {
     ),
   );
 
-  group('WeaponModel Serialization', () {
+  group('WeaponModel', () {
     test('should preserve all fields through a JSON round trip', () {
-      // Arrange
       final json = tWeapon.toJson();
-
-      // Act
       final result = WeaponModel.fromJson(json);
 
-      // Assert
       expect(result.id, tWeapon.id);
       expect(result.name, tWeapon.name);
       expect(result.category, tWeapon.category);
@@ -58,10 +54,8 @@ void main() {
     });
 
     test('should serialize all weapon fields into JSON', () {
-      // Act
       final json = tWeapon.toJson();
 
-      // Assert
       expect(json['uuid'], 'weapon-1');
       expect(json['displayName'], 'Vandal');
       expect(json['category'], 'Rifles');
@@ -75,7 +69,6 @@ void main() {
     });
 
     test('should handle weapons without stats', () {
-      // Arrange
       const weaponWithoutStats = WeaponModel(
         id: 'weapon-2',
         name: 'Classic',
@@ -84,12 +77,116 @@ void main() {
         skins: [],
       );
 
-      // Act
       final result = WeaponModel.fromJson(weaponWithoutStats.toJson());
 
-      // Assert
       expect(result.stats, isNull);
       expect(result.skins, isEmpty);
+    });
+
+    test('should throw when UUID is missing', () {
+      final json = Map<String, dynamic>.from(tWeapon.toJson())..remove('uuid');
+
+      expect(() => WeaponModel.fromJson(json), throwsFormatException);
+    });
+
+    test('should throw when category has an invalid type', () {
+      final json = Map<String, dynamic>.from(tWeapon.toJson())
+        ..['category'] = 123;
+
+      expect(() => WeaponModel.fromJson(json), throwsFormatException);
+    });
+
+    test('should throw when skins is not a list', () {
+      final json = Map<String, dynamic>.from(tWeapon.toJson())
+        ..['skins'] = 'invalid';
+
+      expect(() => WeaponModel.fromJson(json), throwsFormatException);
+    });
+
+    test('should throw when a skin has an invalid type', () {
+      final json = Map<String, dynamic>.from(tWeapon.toJson())
+        ..['skins'] = ['invalid'];
+
+      expect(() => WeaponModel.fromJson(json), throwsFormatException);
+    });
+
+    test('should throw when weapon stats are incomplete', () {
+      final json = Map<String, dynamic>.from(tWeapon.toJson())
+        ..['weaponStats'] = {'fireRate': 9.75, 'magazineSize': 25};
+
+      expect(() => WeaponModel.fromJson(json), throwsFormatException);
+    });
+
+    test('should throw when a weapon stat has an invalid type', () {
+      final json = Map<String, dynamic>.from(tWeapon.toJson())
+        ..['weaponStats'] = {
+          'fireRate': 'invalid',
+          'magazineSize': 25,
+          'reloadTimeSeconds': 2.5,
+          'equipTimeSeconds': 0.75,
+          'runSpeedMultiplier': 0.8,
+        };
+
+      expect(() => WeaponModel.fromJson(json), throwsFormatException);
+    });
+
+    test('should handle empty weapon stats', () {
+      final json = Map<String, dynamic>.from(tWeapon.toJson())
+        ..['weaponStats'] = <String, dynamic>{};
+
+      final result = WeaponModel.fromJson(json);
+
+      expect(result.stats, isNull);
+    });
+
+    test('should throw when a weapon stat is negative', () {
+      final json = Map<String, dynamic>.from(tWeapon.toJson())
+        ..['weaponStats'] = {
+          'fireRate': -1,
+          'magazineSize': 25,
+          'reloadTimeSeconds': 2.5,
+          'equipTimeSeconds': 0.75,
+          'runSpeedMultiplier': 0.8,
+        };
+
+      expect(() => WeaponModel.fromJson(json), throwsFormatException);
+    });
+
+    test('should find video URL in a later chroma entry', () {
+      final json = Map<String, dynamic>.from(tWeapon.toJson())
+        ..['skins'] = [
+          {
+            'displayName': 'Test Skin',
+            'chromas': [
+              {'streamedVideo': null},
+              {'streamedVideo': 'later-chroma-video'},
+            ],
+            'levels': [],
+          },
+        ];
+
+      final result = WeaponModel.fromJson(json);
+
+      expect(result.skins.first.videoUrl, 'later-chroma-video');
+    });
+
+    test('should find video URL in levels when chromas have no video', () {
+      final json = Map<String, dynamic>.from(tWeapon.toJson())
+        ..['skins'] = [
+          {
+            'displayName': 'Test Skin',
+            'chromas': [
+              {'streamedVideo': null},
+            ],
+            'levels': [
+              {'streamedVideo': 'level-video'},
+            ],
+          },
+        ];
+
+      final result = WeaponModel.fromJson(json);
+
+      expect(result.skins.first.videoUrl, 'level-video');
     });
   });
 }

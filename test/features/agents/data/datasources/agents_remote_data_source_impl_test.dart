@@ -85,12 +85,12 @@ void main() {
     });
 
     test('should use the currently selected language', () async {
-      languageCubit.changeLanguage('fa-IR');
+      languageCubit.changeLanguage('de-DE');
 
       when(
         () => mockDio.get<dynamic>(
           '/agents',
-          queryParameters: {'isPlayableCharacter': true, 'language': 'fa-IR'},
+          queryParameters: {'isPlayableCharacter': true, 'language': 'de-DE'},
         ),
       ).thenAnswer(
         (_) async => Response<dynamic>(
@@ -104,7 +104,7 @@ void main() {
       verify(
         () => mockDio.get<dynamic>(
           '/agents',
-          queryParameters: {'isPlayableCharacter': true, 'language': 'fa-IR'},
+          queryParameters: {'isPlayableCharacter': true, 'language': 'de-DE'},
         ),
       ).called(1);
     });
@@ -168,6 +168,66 @@ void main() {
               (failure) => failure.message,
               'message',
               'Invalid agents response format.',
+            ),
+          ),
+        );
+      },
+    );
+
+    test('should throw ServerFailure when an agent item is not a JSON object', () async {
+      when(
+        () => mockDio.get<dynamic>(
+          '/agents',
+          queryParameters: {'isPlayableCharacter': true, 'language': 'en-US'},
+        ),
+      ).thenAnswer(
+        (_) async => Response<dynamic>(
+          requestOptions: RequestOptions(path: '/agents'),
+          data: {
+            'data': ['invalid agent'],
+          },
+        ),
+      );
+
+      expect(
+        () => dataSource.getAgents(),
+        throwsA(
+          isA<ServerFailure>().having(
+            (failure) => failure.message,
+            'message',
+            'Invalid agents response data: Invalid agent item in API response.',
+          ),
+        ),
+      );
+    });
+
+    test(
+      'should throw ServerFailure when an agent has missing required fields',
+      () async {
+        final invalidAgent = Map<String, dynamic>.from(agentJson)
+          ..remove('uuid');
+
+        when(
+          () => mockDio.get<dynamic>(
+            '/agents',
+            queryParameters: {'isPlayableCharacter': true, 'language': 'en-US'},
+          ),
+        ).thenAnswer(
+          (_) async => Response<dynamic>(
+            requestOptions: RequestOptions(path: '/agents'),
+            data: {
+              'data': [invalidAgent],
+            },
+          ),
+        );
+
+        expect(
+          () => dataSource.getAgents(),
+          throwsA(
+            isA<ServerFailure>().having(
+              (failure) => failure.message,
+              'message',
+              'Invalid agents response data: Invalid or missing "uuid" in agent data.',
             ),
           ),
         );

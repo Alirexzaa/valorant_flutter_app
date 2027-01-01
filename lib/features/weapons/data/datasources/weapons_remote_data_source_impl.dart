@@ -32,23 +32,31 @@ class WeaponsRemoteDataSourceImpl implements WeaponsRemoteDataSource {
       }
 
       final List results = responseData['data'] as List;
+      final List<WeaponModel> weapons = [];
 
-      return results.map((json) => WeaponModel.fromJson(json)).toList();
+      for (final item in results) {
+        if (item is! Map<String, dynamic>) {
+          throw const FormatException('Invalid weapon item in API response.');
+        }
+
+        weapons.add(WeaponModel.fromJson(item));
+      }
+
+      return weapons;
     } on DioException catch (e) {
-      // Preserve failures created by DioClient interceptors.
       if (e.error is Failure) {
         throw e.error as Failure;
       }
 
-      // Convert HTTP response errors into ServerFailure.
       if (e.response != null) {
         throw ServerFailure(
           'Failed to load weapons (HTTP ${e.response?.statusCode}).',
         );
       }
 
-      // Preserve unexpected Dio exceptions.
       rethrow;
+    } on FormatException catch (e) {
+      throw ServerFailure('Invalid weapons response data: ${e.message}');
     }
   }
 }

@@ -35,22 +35,31 @@ class AgentsRemoteDataSourceImpl implements AgentsRemoteDataSource {
       }
 
       final List results = responseData['data'] as List;
-      return results.map((json) => AgentModel.fromJson(json)).toList();
+      final List<AgentModel> agents = [];
+
+      for (final item in results) {
+        if (item is! Map<String, dynamic>) {
+          throw const FormatException('Invalid agent item in API response.');
+        }
+
+        agents.add(AgentModel.fromJson(item));
+      }
+
+      return agents;
     } on DioException catch (e) {
-      // Preserve failures created by DioClient interceptors.
       if (e.error is Failure) {
         throw e.error as Failure;
       }
 
-      // Convert HTTP response errors into ServerFailure.
       if (e.response != null) {
         throw ServerFailure(
           'Failed to load agents (HTTP ${e.response?.statusCode}).',
         );
       }
 
-      // Preserve unexpected Dio exceptions.
       rethrow;
+    } on FormatException catch (e) {
+      throw ServerFailure('Invalid agents response data: ${e.message}');
     }
   }
 }

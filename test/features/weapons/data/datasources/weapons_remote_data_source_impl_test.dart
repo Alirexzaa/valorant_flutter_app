@@ -95,12 +95,12 @@ void main() {
     });
 
     test('should use the currently selected language', () async {
-      languageCubit.changeLanguage('fa-IR');
+      languageCubit.changeLanguage('de-DE');
 
       when(
         () => mockDio.get<dynamic>(
           '/weapons',
-          queryParameters: {'language': 'fa-IR'},
+          queryParameters: {'language': 'de-DE'},
         ),
       ).thenAnswer(
         (_) async => Response<dynamic>(
@@ -114,7 +114,7 @@ void main() {
       verify(
         () => mockDio.get<dynamic>(
           '/weapons',
-          queryParameters: {'language': 'fa-IR'},
+          queryParameters: {'language': 'de-DE'},
         ),
       ).called(1);
     });
@@ -178,6 +178,69 @@ void main() {
               (failure) => failure.message,
               'message',
               'Invalid weapons response format.',
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'should throw ServerFailure when a weapon item is not a JSON object',
+      () async {
+        when(
+          () => mockDio.get<dynamic>(
+            '/weapons',
+            queryParameters: {'language': 'en-US'},
+          ),
+        ).thenAnswer(
+          (_) async => Response<dynamic>(
+            requestOptions: RequestOptions(path: '/weapons'),
+            data: {
+              'data': ['invalid weapon'],
+            },
+          ),
+        );
+
+        expect(
+          () => dataSource.getWeapons(),
+          throwsA(
+            isA<ServerFailure>().having(
+              (failure) => failure.message,
+              'message',
+              'Invalid weapons response data: Invalid weapon item in API response.',
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'should throw ServerFailure when a weapon has missing required fields',
+      () async {
+        final invalidWeapon = Map<String, dynamic>.from(weaponJson)
+          ..remove('uuid');
+
+        when(
+          () => mockDio.get<dynamic>(
+            '/weapons',
+            queryParameters: {'language': 'en-US'},
+          ),
+        ).thenAnswer(
+          (_) async => Response<dynamic>(
+            requestOptions: RequestOptions(path: '/weapons'),
+            data: {
+              'data': [invalidWeapon],
+            },
+          ),
+        );
+
+        expect(
+          () => dataSource.getWeapons(),
+          throwsA(
+            isA<ServerFailure>().having(
+              (failure) => failure.message,
+              'message',
+              'Invalid weapons response data: Invalid or missing "uuid" in weapon data.',
             ),
           ),
         );

@@ -54,5 +54,55 @@ void main() {
 
       expect(result.callouts, isEmpty);
     });
+
+    test('should throw when UUID is missing', () {
+      final json = Map<String, dynamic>.from(map.toJson())..remove('uuid');
+
+      expect(() => MapModel.fromJson(json), throwsFormatException);
+    });
+
+    test('should throw when display name is empty', () {
+      final json = Map<String, dynamic>.from(map.toJson())
+        ..['displayName'] = '';
+
+      expect(() => MapModel.fromJson(json), throwsFormatException);
+    });
+
+    test('should throw when callouts is not a list', () {
+      final json = Map<String, dynamic>.from(map.toJson())
+        ..['callouts'] = 'invalid';
+
+      expect(() => MapModel.fromJson(json), throwsFormatException);
+    });
+
+    test('should throw when a callout has an invalid type', () {
+      final json = Map<String, dynamic>.from(map.toJson())
+        ..['callouts'] = ['invalid'];
+
+      expect(() => MapModel.fromJson(json), throwsFormatException);
+    });
+
+    test('should throw when region name has an invalid type', () {
+      final json = Map<String, dynamic>.from(map.toJson())
+        ..['callouts'] = [
+          {'regionName': 123},
+        ];
+
+      expect(() => MapModel.fromJson(json), throwsFormatException);
+    });
+
+    test('should allow missing optional fields', () {
+      final json = {'uuid': 'map-uuid-2', 'displayName': 'Bind'};
+
+      final result = MapModel.fromJson(json);
+
+      expect(result.id, 'map-uuid-2');
+      expect(result.name, 'Bind');
+      expect(result.imageUrl, isEmpty);
+      expect(result.splashUrl, isEmpty);
+      expect(result.tacticalMapUrl, isEmpty);
+      expect(result.coordinates, isEmpty);
+      expect(result.callouts, isEmpty);
+    });
   });
 }

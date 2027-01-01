@@ -1,4 +1,4 @@
-import 'package:dio/dio.dart';
+﻿import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:new_block/core/errors/failures.dart';
@@ -80,7 +80,7 @@ void main() {
     });
 
     test('should pass the selected language to API', () async {
-      languageCubit.changeLanguage('fa');
+      languageCubit.changeLanguage('de-DE');
 
       when(
         () => mockDio.get(
@@ -96,7 +96,7 @@ void main() {
 
       await dataSource.getMaps();
 
-      verify(() => mockDio.get('/maps', queryParameters: {'language': 'fa'}))
+      verify(() => mockDio.get('/maps', queryParameters: {'language': 'de-DE'}))
           .called(1);
     });
 
@@ -116,7 +116,16 @@ void main() {
         ),
       );
 
-      expect(() => dataSource.getMaps(), throwsA(isA<ServerFailure>()));
+      expect(
+        () => dataSource.getMaps(),
+        throwsA(
+          isA<ServerFailure>().having(
+            (failure) => failure.message,
+            'message',
+            'Failed to load maps (HTTP 500).',
+          ),
+        ),
+      );
     });
 
     test('should preserve NetworkFailure from DioClient', () async {
@@ -152,7 +161,80 @@ void main() {
           ),
         );
 
-        expect(() => dataSource.getMaps(), throwsA(isA<ServerFailure>()));
+        expect(
+          () => dataSource.getMaps(),
+          throwsA(
+            isA<ServerFailure>().having(
+              (failure) => failure.message,
+              'message',
+              'Invalid maps response format.',
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'should throw ServerFailure when a map item is not a JSON object',
+      () async {
+        when(
+          () => mockDio.get(
+            '/maps',
+            queryParameters: any(named: 'queryParameters'),
+          ),
+        ).thenAnswer(
+          (_) async => Response(
+            requestOptions: RequestOptions(path: '/maps'),
+            data: {
+              'data': ['invalid map'],
+            },
+          ),
+        );
+
+        expect(
+          () => dataSource.getMaps(),
+          throwsA(
+            isA<ServerFailure>().having(
+              (failure) => failure.message,
+              'message',
+              'Invalid maps response data: Invalid map item in API response.',
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'should throw ServerFailure when a map has missing required fields',
+      () async {
+        final invalidMap = Map<String, dynamic>.from(
+          responseData['data']!.first as Map<String, dynamic>,
+        )..remove('uuid');
+
+        when(
+          () => mockDio.get(
+            '/maps',
+            queryParameters: any(named: 'queryParameters'),
+          ),
+        ).thenAnswer(
+          (_) async => Response(
+            requestOptions: RequestOptions(path: '/maps'),
+            data: {
+              'data': [invalidMap],
+            },
+          ),
+        );
+
+        expect(
+          () => dataSource.getMaps(),
+          throwsA(
+            isA<ServerFailure>().having(
+              (failure) => failure.message,
+              'message',
+              'Invalid maps response data: Invalid or missing "uuid" in map data.',
+            ),
+          ),
+        );
       },
     );
   });

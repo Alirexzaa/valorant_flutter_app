@@ -14,39 +14,115 @@ class AgentModel extends Agent {
   });
 
   factory AgentModel.fromJson(Map<String, dynamic> json) {
-    // Remove HTML tags from API text fields.
-    String cleanHtml(String? text) {
-      if (text == null) return '';
+    String requiredString(Map<String, dynamic> data, String key) {
+      final value = data[key];
+
+      if (value is! String || value.trim().isEmpty) {
+        throw FormatException('Invalid or missing "$key" in agent data.');
+      }
+
+      return value;
+    }
+
+    String optionalString(Map<String, dynamic> data, String key) {
+      final value = data[key];
+
+      if (value == null) {
+        return '';
+      }
+
+      if (value is! String) {
+        throw FormatException('Invalid "$key" in agent data.');
+      }
+
+      return value;
+    }
+
+    String cleanHtml(String text) {
       return text.replaceAll(RegExp(r'<[^>]*>'), '');
     }
 
+    // Parse agent role.
+    final roleJson = json['role'];
+    String role = 'No Role';
+
+    if (roleJson != null) {
+      if (roleJson is! Map<String, dynamic>) {
+        throw const FormatException('Invalid "role" in agent data.');
+      }
+
+      final roleName = optionalString(roleJson, 'displayName');
+
+      if (roleName.isNotEmpty) {
+        role = roleName;
+      }
+    }
+
     // Parse agent abilities.
-    final List<Ability> abilitiesList =
-        (json['abilities'] as List<dynamic>? ?? [])
-            .map(
-              (ability) => Ability(
-                name: ability['displayName'] ?? 'Unknown',
-                description: cleanHtml(ability['description']),
-                iconUrl: ability['displayIcon'] ?? '',
-              ),
-            )
-            .toList();
+    final abilitiesJson = json['abilities'];
+    final List<Ability> abilitiesList = [];
+
+    if (abilitiesJson != null) {
+      if (abilitiesJson is! List) {
+        throw const FormatException('Invalid "abilities" in agent data.');
+      }
+
+      for (final ability in abilitiesJson) {
+        if (ability is! Map<String, dynamic>) {
+          throw const FormatException('Invalid ability in agent data.');
+        }
+
+        final abilityName = optionalString(ability, 'displayName');
+
+        abilitiesList.add(
+          Ability(
+            name: abilityName.isEmpty ? 'Unknown' : abilityName,
+            description: cleanHtml(optionalString(ability, 'description')),
+            iconUrl: optionalString(ability, 'displayIcon'),
+          ),
+        );
+      }
+    }
 
     // Parse background gradient colors.
-    final List<String> colors =
-        (json['backgroundGradientColors'] as List<dynamic>? ??
-                ['#ff4655', '#0f1923'])
-            .map((color) => '#${color.toString().substring(0, 6)}')
-            .toList();
+    const defaultColors = ['#ff4655', '#0f1923'];
+
+    final colorsJson = json['backgroundGradientColors'];
+    final List<String> colors = [];
+
+    if (colorsJson == null) {
+      colors.addAll(defaultColors);
+    } else {
+      if (colorsJson is! List) {
+        throw const FormatException(
+          'Invalid "backgroundGradientColors" in agent data.',
+        );
+      }
+
+      for (final color in colorsJson) {
+        if (color is! String ||
+            !RegExp(r'^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$').hasMatch(color)) {
+          throw const FormatException(
+            'Invalid background gradient color in agent data.',
+          );
+        }
+
+        colors.add('#${color.substring(0, 6)}');
+      }
+    }
+
+    // Parse image fields.
+    final imageUrl = optionalString(json, 'displayIcon');
+    final fullPortrait = optionalString(json, 'fullPortrait');
 
     return AgentModel(
-      id: json['uuid'] ?? '',
-      name: json['displayName'] ?? 'Unknown',
-      role: json['role'] != null ? json['role']['displayName'] : 'No Role',
-      imageUrl: json['displayIcon'] ?? '',
-      description: cleanHtml(json['description']),
-      fullPortrait: json['fullPortrait'] ?? json['displayIcon'] ?? '',
-      backgroundImage: json['background'] ?? '',
+      id: requiredString(json, 'uuid'),
+      name: requiredString(json, 'displayName'),
+      role: role,
+      imageUrl: imageUrl,
+      description: cleanHtml(optionalString(json, 'description')),
+      fullPortrait: fullPortrait.isEmpty ? imageUrl : fullPortrait,
+      backgroundImage: optionalString(json, 'background'),
       backgroundColors: colors,
       abilities: abilitiesList,
     );
