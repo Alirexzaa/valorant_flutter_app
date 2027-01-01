@@ -12,9 +12,14 @@ class WeaponFavoritesRemoteDataSourceImpl
     required this.firebaseAuth,
   });
 
-  String get _userId => firebaseAuth.currentUser?.uid ?? '';
+  String get _userId {
+    final user = firebaseAuth.currentUser;
+    if (user == null) {
+      throw Exception('User is not logged in');
+    }
+    return user.uid;
+  }
 
-  // ✅ استفاده از کلکسیون جدا برای سلاح‌ها
   CollectionReference get _favoritesRef =>
       firestore.collection('users').doc(_userId).collection('weapon_favorites');
 
