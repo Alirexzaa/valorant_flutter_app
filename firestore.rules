@@ -1,0 +1,29 @@
+﻿rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(userId) {
+      return request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    function isValidFavorite() {
+      return request.resource.data.keys().hasOnly(['addedAt'])
+        && request.resource.data.keys().hasAll(['addedAt'])
+        && request.resource.data.addedAt == request.time;
+    }
+
+    match /users/{userId}/favorites/{agentId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && isValidFavorite();
+    }
+
+    match /users/{userId}/weapon_favorites/{weaponId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && isValidFavorite();
+    }
+  }
+}
